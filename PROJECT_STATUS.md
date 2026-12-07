@@ -76,7 +76,7 @@ Questions to try: *"How many PTO days do I get?"*, *"What is the hotel cap in a 
 - Security basics: strong password hashing, secure cookies, CSRF protection, rate limits, file checks, hidden secrets in logs
 - Health and monitoring pages: `/health`, `/ready`, `/metrics`
 
-**Quality checks (all passing on 7 Dec 2026)**
+**Quality checks (all passing on 7 Dec 2026, locally and on GitHub Actions: Python, Evaluation, Web and E2E jobs all green on the first run)**
 - 81 backend tests (63 unit + 18 with a real database)
 - 1 browser test that clicks through: sign in → upload → wait → ask → citation appears
 - Code style and type checks: Python (ruff, mypy strict) and website (ESLint, TypeScript)
@@ -105,7 +105,6 @@ Questions to try: *"How many PTO days do I get?"*, *"What is the hotel cap in a 
 | --- | --- | --- |
 | Better answer accuracy | llama3.1:8b gets 17/19; it sometimes mixes up similar facts and doesn't always point out when two documents disagree | Try a bigger model (e.g. `ollama pull qwen2.5:14b`, set `OLLAMA_MODEL` in `.env`), or set `ANTHROPIC_API_KEY` in `.env` (paid; questions and document passages are then sent to Anthropic, so ask the owner first). Re-test with `./scripts/tasks.ps1 eval-full` |
 | **Docker setup not tested** | Docker isn't installed on this PC | Install Docker Desktop, run `docker compose up --build`, fix anything that breaks. Files: `docker-compose.yml`, `apps/api/Dockerfile`, `apps/web/Dockerfile` |
-| **GitHub Actions (CI) first run** | Never ran before the first upload | Check the Actions tab on GitHub; fix anything red. File: `.github/workflows/ci.yml` |
 | **`make` commands not tested** | `make` isn't installed on Windows | Use `./scripts/tasks.ps1 <name>` instead (same names; tested) |
 | Confirm before removing a team member | Small extra; removal can be undone by re-adding | Add a confirm dialog in `apps/web/src/app/(app)/settings/page.tsx` |
 | No LICENSE file | Owner hasn't chosen one | Add one (e.g. MIT) if others should be allowed to reuse the code |
