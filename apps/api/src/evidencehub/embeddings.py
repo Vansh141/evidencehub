@@ -13,7 +13,7 @@ import re
 import threading
 from functools import lru_cache
 from itertools import pairwise
-from typing import Protocol
+from typing import Any, Protocol
 
 from evidencehub.config import REPO_ROOT, get_settings
 
@@ -33,20 +33,33 @@ def model_cache_dir() -> str:
     return str(path)
 
 
+def onnx_options() -> dict[str, Any]:
+    """Keyword arguments shared by every fastembed model (threads, memory arena)."""
+    settings = get_settings()
+    options: dict[str, Any] = {"threads": settings.model_threads}
+    if not settings.onnx_memory_arena:
+        options["enable_cpu_mem_arena"] = False
+    return options
+
+
 class FastEmbedEmbedder:
     def __init__(self, model_name: str, dim: int) -> None:
         from fastembed import TextEmbedding
 
         self.name = f"fastembed:{model_name}"
         self.dim = dim
-        self._model = TextEmbedding(model_name=model_name, cache_dir=model_cache_dir())
+        settings = get_settings()
+        self._batch_size = settings.embedding_batch_size
+        self._model = TextEmbedding(
+            model_name=model_name, cache_dir=model_cache_dir(), **onnx_options()
+        )
         self._lock = threading.Lock()  # ONNX sessions are thread-safe, but batching is not
 
     def embed_documents(self, texts: list[str]) -> list[list[float]]:
         if not texts:
             return []
         with self._lock:
-            vectors = list(self._model.embed(texts, batch_size=32))
+            vectors = list(self._model.embed(texts, batch_size=self._batch_size))
         return [v.tolist() for v in vectors]
 
     def embed_query(self, text: str) -> list[float]:

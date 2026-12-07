@@ -53,6 +53,23 @@ def _warm_up_models() -> None:
         get_llm()  # resolve LLM_PROVIDER=auto now rather than on the first question
     except Exception:  # pragma: no cover - surfaced on first real request instead
         log.exception("model_warmup_failed")
+    if get_settings().bootstrap_demo_data:
+        _bootstrap_demo_data()
+
+
+def _bootstrap_demo_data() -> None:
+    """Public demo: load the sample documents in this process (reuses the loaded models).
+
+    Runs after the server is listening, so the host's health check passes while the
+    samples are embedded. Already-ingested samples are skipped (matched by content hash).
+    """
+    try:
+        from evidencehub.samples import ingest_demo_samples
+
+        ingest_demo_samples()
+        log.info("demo_data_ready")
+    except Exception:  # pragma: no cover - visible in logs and on the Documents page
+        log.exception("demo_data_bootstrap_failed")
 
 
 @asynccontextmanager

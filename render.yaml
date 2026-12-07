@@ -1,0 +1,84 @@
+# Render Blueprint: free public demo of EvidenceHub.
+#   Dashboard -> New -> Blueprint -> pick this repo.
+#
+# Layout (all on Render's free plan):
+#   evidencehub      Next.js web app. Proxies /api/* to the API so the session cookie
+#                    stays first-party (free services cannot use Render's private network
+#                    to receive traffic, so it calls the API's public URL).
+#   evidencehub-api  FastAPI. Ingestion runs inline (no Redis/worker needed). Answers use
+#                    extractive "quote mode": 512 MB is too small for a local LLM. Set
+#                    ANTHROPIC_API_KEY (and LLM_PROVIDER=auto) to get written answers.
+#   evidencehub-db   Postgres 16 + pgvector. Free databases expire after 30 days.
+#
+# Free web services sleep after 15 idle minutes; the first visit after that takes ~1 min.
+
+databases:
+  - name: evidencehub-db
+    plan: free
+    region: singapore
+    postgresMajorVersion: "16"
+    databaseName: evidencehub
+    user: evidencehub
+
+services:
+  - type: web
+    name: evidencehub-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    dockerCommand: sh apps/api/render-start.sh
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: evidencehub-db
+          property: connectionString
+      - key: ENVIRONMENT
+        value: production
+      - key: ALLOW_DEMO_SEED
+        value: "true"
+      - key: BOOTSTRAP_DEMO_DATA
+        value: "true"
+      - key: QUEUE_BACKEND
+        value: inline
+      - key: REDIS_URL
+        value: ""
+      - key: LLM_PROVIDER
+        value: extractive
+      - key: COOKIE_SECURE
+        value: "true"
+      # Keep memory under the free plan's 512 MB.
+      - key: MODEL_THREADS
+        value: "1"
+      - key: EMBEDDING_BATCH_SIZE
+        value: "4"
+      - key: RERANK_BATCH_SIZE
+        value: "4"
+      - key: ONNX_MEMORY_ARENA
+        value: "false"
+      - key: MALLOC_ARENA_MAX
+        value: "2"
+      - key: MAX_UPLOAD_MB
+        value: "5"
+
+  - type: web
+    name: evidencehub
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./apps/web/Dockerfile
+    dockerContext: .
+    healthCheckPath: /login
+    envVars:
+      # Compiled into the browser bundle (Render passes env vars as Docker build args).
+      - key: NEXT_PUBLIC_API_URL
+        value: /api
+      - key: NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS
+        value: "true"
+      - key: HOSTNAME
+        value: 0.0.0.0
+      # The API service's public URL, e.g. https://evidencehub-api.onrender.com
+      - key: API_PROXY_TARGET
+        sync: false

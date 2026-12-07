@@ -130,3 +130,23 @@ def ingest_samples_into_org(
             get_job_queue().enqueue_ingestion(document_id)
             print(f"  queued {doc.title}")
     return created
+
+
+def ingest_demo_samples(*, include_isolation_demo: bool = True, synchronous: bool = True) -> None:
+    """Load the sample knowledge base into the demo org (+ the Globex isolation doc)."""
+    from evidencehub.seed import DEMO_ORG_SLUG, ISOLATION_ORG_SLUG
+
+    print(f"Ingesting sample documents into '{DEMO_ORG_SLUG}'...")
+    ingest_samples_into_org(DEMO_ORG_SLUG, synchronous=synchronous)
+    if include_isolation_demo:
+        print(f"Ingesting isolation-demo document into '{ISOLATION_ORG_SLUG}'...")
+        ingest_samples_into_org(
+            ISOLATION_ORG_SLUG,
+            [
+                SampleDoc(
+                    SAMPLES_DIR / "globex" / "globex-security-handbook.md",
+                    "Globex Security Handbook",
+                )
+            ],
+            synchronous=synchronous,
+        )

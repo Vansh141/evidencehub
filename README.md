@@ -29,6 +29,7 @@ Runs fully locally and for free: local embeddings (FastEmbed), a local reranker,
 - [Quick start (Docker)](#quick-start-docker)
 - [Local development (Windows, macOS, Linux)](#local-development-windows-macos-linux)
 - [Language models: Ollama, Anthropic, or demo mode](#language-models-ollama-anthropic-or-demo-mode)
+- [Deploy a free public demo (Render)](#deploy-a-free-public-demo-render)
 - [Demo accounts](#demo-accounts)
 - [Testing and evaluation](#testing-and-evaluation)
 - [Project structure](#project-structure)
@@ -195,6 +196,23 @@ From Docker, the API reaches the host's Ollama at `http://host.docker.internal:1
 **Demo mode (no LLM).** Everything works except free-form generation. The "answer" is the most relevant sentences quoted verbatim with citations, and the UI labels it as demo mode. Retrieval, the evidence gate, citations, the debugger and the evaluation all behave exactly as with a real model.
 
 Settings → System shows which provider is active.
+
+## Deploy a free public demo (Render)
+
+[`render.yaml`](render.yaml) is a Render Blueprint that runs the whole app on Render's free plan: **Dashboard → New → Blueprint → pick this repository**. When asked for `API_PROXY_TARGET`, enter the API service's URL (for example `https://evidencehub-api.onrender.com`).
+
+| Service | What it runs |
+| --- | --- |
+| `evidencehub` | The Next.js app. It forwards `/api/*` to the API ([route handler](apps/web/src/app/api/[...path]/route.ts)), so the session cookie stays first-party. |
+| `evidencehub-api` | FastAPI. Migrates and seeds on start, then loads the sample documents in the background. Ingestion runs inline, so no Redis or worker is needed. |
+| `evidencehub-db` | Postgres 16 with pgvector. |
+
+Free-plan trade-offs:
+
+- **No LLM.** 512 MB is too small for a local model, so answers use demo (quote) mode. Add `ANTHROPIC_API_KEY` and set `LLM_PROVIDER=auto` on the API service to get written answers.
+- **Memory.** The API keeps under 512 MB with `MODEL_THREADS=1`, small batches and `ONNX_MEMORY_ARENA=false`. These were measured at about 420 MB steady and 480 MB peak while the samples load.
+- **Sleep.** Services sleep after 15 idle minutes. The first visit after that takes about a minute.
+- **Database expiry.** The free database expires after 30 days.
 
 ## Demo accounts
 

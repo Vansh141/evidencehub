@@ -28,6 +28,10 @@ class Settings(BaseSettings):
     environment: Literal["development", "test", "production"] = "development"
     log_level: str = "INFO"
     log_json: bool = True
+    # Public demo deployments: allow the demo-user seed even when ENVIRONMENT=production,
+    # and load the sample knowledge base in the background on startup.
+    allow_demo_seed: bool = False
+    bootstrap_demo_data: bool = False
 
     # --- HTTP / security -------------------------------------------------------------------
     cors_origins: Annotated[list[str], NoDecode] = Field(
@@ -73,6 +77,14 @@ class Settings(BaseSettings):
     reranker_enabled: bool = True
     reranker_model: str = "Xenova/ms-marco-MiniLM-L-6-v2"
     model_cache_dir: Path | None = None
+    # ONNX threads per model (None = library default). Small hosts: 1.
+    model_threads: int | None = None
+    # Texts embedded / passages reranked per batch. Lower them on low-memory hosts.
+    embedding_batch_size: int = 32
+    rerank_batch_size: int = 32
+    # ONNX Runtime's memory arena keeps peak allocations for reuse (faster). Turning it off
+    # roughly halves resident memory, which matters on 512 MB hosts.
+    onnx_memory_arena: bool = True
 
     # --- Retrieval -------------------------------------------------------------------------
     retrieval_vector_k: int = 30

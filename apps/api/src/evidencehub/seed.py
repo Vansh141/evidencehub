@@ -58,8 +58,12 @@ def _get_or_create_user(db: Session, email: str, name: str) -> User:
 
 
 def seed() -> None:
-    if get_settings().is_production:
-        raise SystemExit("Refusing to seed demo users when ENVIRONMENT=production.")
+    settings = get_settings()
+    if settings.is_production and not settings.allow_demo_seed:
+        raise SystemExit(
+            "Refusing to seed demo users when ENVIRONMENT=production "
+            "(set ALLOW_DEMO_SEED=true for a public demo)."
+        )
     with session_scope() as db:
         orgs = {slug: _get_or_create_org(db, slug, name) for slug, name in ORGS}
         users = {email: _get_or_create_user(db, email, name) for email, name in USERS}

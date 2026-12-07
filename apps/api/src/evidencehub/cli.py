@@ -73,23 +73,16 @@ def main(argv: list[str] | None = None) -> int:
 
         seed()
     elif args.command == "ingest-samples":
-        from evidencehub.samples import SAMPLES_DIR, SampleDoc, ingest_samples_into_org
-        from evidencehub.seed import ISOLATION_ORG_SLUG
+        from evidencehub.samples import ingest_demo_samples, ingest_samples_into_org
+        from evidencehub.seed import DEMO_ORG_SLUG
 
-        print(f"Ingesting sample documents into '{args.org}'...")
-        ingest_samples_into_org(args.org, synchronous=not args.queue)
-        if args.org == "brightpath-demo" and not args.skip_isolation_demo:
-            print(f"Ingesting isolation-demo document into '{ISOLATION_ORG_SLUG}'...")
-            ingest_samples_into_org(
-                ISOLATION_ORG_SLUG,
-                [
-                    SampleDoc(
-                        SAMPLES_DIR / "globex" / "globex-security-handbook.md",
-                        "Globex Security Handbook",
-                    )
-                ],
-                synchronous=not args.queue,
+        if args.org == DEMO_ORG_SLUG:
+            ingest_demo_samples(
+                include_isolation_demo=not args.skip_isolation_demo, synchronous=not args.queue
             )
+        else:
+            print(f"Ingesting sample documents into '{args.org}'...")
+            ingest_samples_into_org(args.org, synchronous=not args.queue)
     elif args.command == "download-models":
         download_models()
     return 0

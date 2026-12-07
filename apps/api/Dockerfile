@@ -25,6 +25,10 @@ COPY samples samples
 COPY evals evals
 RUN pip install --no-deps -e apps/api -e apps/worker
 
+# Bake the embedding + reranker models into the image so a fresh container (e.g. after a
+# free-tier host wakes up) doesn't download ~150 MB before it can answer.
+RUN python -m evidencehub.cli download-models
+
 RUN useradd --create-home --uid 10001 app \
     && mkdir -p /data/models /data/storage /app/reports \
     && chown -R app:app /data /app/reports
@@ -34,4 +38,5 @@ EXPOSE 8000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=5 \
     CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).status == 200 else 1)"
 
-CMD ["uvicorn", "evidencehub.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Hosts such as Render pass the port in $PORT (they also ignore HEALTHCHECK); 8000 otherwise.
+CMD ["sh", "-c", "exec uvicorn evidencehub.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

@@ -12,7 +12,7 @@ from functools import lru_cache
 from typing import Protocol
 
 from evidencehub.config import get_settings
-from evidencehub.embeddings import model_cache_dir
+from evidencehub.embeddings import model_cache_dir, onnx_options
 
 
 class Reranker(Protocol):
@@ -26,14 +26,19 @@ class CrossEncoderReranker:
         from fastembed.rerank.cross_encoder import TextCrossEncoder
 
         self.name = f"fastembed:{model_name}"
-        self._model = TextCrossEncoder(model_name=model_name, cache_dir=model_cache_dir())
+        self._model = TextCrossEncoder(
+            model_name=model_name, cache_dir=model_cache_dir(), **onnx_options()
+        )
+        self._batch_size = get_settings().rerank_batch_size
         self._lock = threading.Lock()
 
     def score(self, query: str, passages: list[str]) -> list[float]:
         if not passages:
             return []
         with self._lock:
-            return [float(s) for s in self._model.rerank(query, passages, batch_size=32)]
+            return [
+                float(s) for s in self._model.rerank(query, passages, batch_size=self._batch_size)
+            ]
 
 
 @lru_cache
