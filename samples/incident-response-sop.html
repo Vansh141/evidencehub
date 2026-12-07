@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Incident Response SOP</title>
+  <style>body { font-family: sans-serif; max-width: 760px; margin: 2rem auto; }</style>
+</head>
+<body>
+  <h1>Incident Response SOP</h1>
+  <p>Version 3.2. Owner: Site Reliability Engineering. This standard operating procedure defines how Brightpath detects, escalates, communicates, and learns from production incidents and security incidents.</p>
+
+  <h2>Severity Levels</h2>
+  <table>
+    <tr><th>Severity</th><th>Definition</th><th>Response time</th></tr>
+    <tr><td>SEV1</td><td>Customer-facing outage, data loss, or confirmed security breach involving customer data</td><td>Acknowledge within 15 minutes, 24/7</td></tr>
+    <tr><td>SEV2</td><td>Major feature degraded for many customers, no workaround</td><td>Acknowledge within 30 minutes, 24/7</td></tr>
+    <tr><td>SEV3</td><td>Minor degradation or internal tooling issue with a workaround</td><td>Next business day</td></tr>
+  </table>
+  <p>Any incident involving unauthorized access to customer personal data is always classified as SEV1, regardless of the number of customers affected.</p>
+  <p>When in doubt, declare the higher severity. It is always acceptable to downgrade an incident later.</p>
+
+  <h2>Roles</h2>
+  <ul>
+    <li><strong>Incident Commander (IC):</strong> owns the incident, coordinates responders, and makes decisions. The on-call engineer is the IC until they hand off.</li>
+    <li><strong>Communications Lead:</strong> posts internal updates every 30 minutes during SEV1 incidents and owns all customer communication.</li>
+    <li><strong>Scribe:</strong> keeps a timestamped timeline of actions and decisions in the incident channel.</li>
+    <li><strong>Subject Matter Experts:</strong> investigate and fix the problem at the IC's direction.</li>
+  </ul>
+
+  <h2>Escalation</h2>
+  <p>Alerts page the primary on-call engineer through PagerDuty. If the primary does not acknowledge within 10 minutes, PagerDuty escalates to the secondary on-call engineer. If nobody acknowledges within 20 minutes, the engineering manager on duty is paged.</p>
+  <p>For SEV1 incidents, the IC must also page the VP of Engineering within 30 minutes of declaring the incident.</p>
+
+  <h2>Communication</h2>
+  <p>Open a dedicated Slack channel named #inc-YYYYMMDD-short-name for every SEV1 and SEV2 incident. Update the public status page within 30 minutes of declaring a SEV1 incident.</p>
+  <p>If an incident may involve personal data, the IC must notify the Legal team and the Data Protection Officer within 1 hour of discovery. Legal decides on regulator notification, which may be required within 72 hours under GDPR.</p>
+
+  <h2>Post-Incident Review</h2>
+  <p>A blameless postmortem is required for every SEV1 and SEV2 incident. The postmortem document must be completed within 5 business days of resolution and reviewed in the weekly reliability meeting.</p>
+  <p>Every postmortem action item must be tracked in Jira with an owner and a due date. SEV1 action items are due within 30 days.</p>
+</body>
+</html>

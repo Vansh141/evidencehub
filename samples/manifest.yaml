@@ -1,0 +1,13 @@
+# Sample knowledge base for the demo organization and the evaluation suite.
+# Titles here are the canonical document titles referenced by evals/dataset.yaml.
+documents:
+  - file: employee-handbook.pdf
+    title: Employee Handbook
+  - file: it-access-policy.docx
+    title: IT Access Policy
+  - file: expense-policy.md
+    title: Expense & Travel Policy
+  - file: incident-response-sop.html
+    title: Incident Response SOP
+  - file: travel-faq-2023.txt
+    title: Travel FAQ (2023)

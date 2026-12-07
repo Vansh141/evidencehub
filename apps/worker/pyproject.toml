@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=75", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "evidencehub-worker"
+version = "0.1.0"
+description = "EvidenceHub background ingestion worker (Redis queue consumer)."
+requires-python = ">=3.12"
+# Reuses the domain code (parsers, chunking, embeddings, models) from the API package.
+dependencies = ["evidencehub-api"]
+
+[project.scripts]
+evidencehub-worker = "evidencehub_worker.main:run"
+
+[tool.setuptools.packages.find]
+where = ["src"]

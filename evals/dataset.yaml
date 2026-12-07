@@ -1,0 +1,224 @@
+# EvidenceHub evaluation dataset over the sample knowledge base in /samples.
+#
+# Fields
+#   category          factual | multi_hop | ambiguous | unsupported | conflicting
+#   expected_sources  documents (by canonical title, see samples/manifest.yaml) that must be
+#                     retrieved; optional page (PDF) and section (case-insensitive substring
+#                     of the chunk's heading path) narrow the location.
+#   answer_criteria   what a correct answer must convey (used by the optional LLM judge)
+#   must_include      deterministic check: every listed string must appear in the answer
+#                     (alternatives separated by "|")
+#   expect_refusal    true when the correct behavior is "I could not find this..."
+version: 1
+questions:
+  # --- Factual lookup ------------------------------------------------------------------
+  - id: f01
+    category: factual
+    question: How many days of paid time off do full-time employees get per year?
+    expected_sources:
+      - { document: Employee Handbook, page: 2, section: Paid Time Off }
+    answer_criteria: States 25 days of PTO per calendar year.
+    must_include: ["25"]
+
+  - id: f02
+    category: factual
+    question: How many unused PTO days can I carry over, and when do they expire?
+    expected_sources:
+      - { document: Employee Handbook, page: 2, section: Paid Time Off }
+    answer_criteria: Up to 5 days carry over; carried-over days expire on March 31.
+    must_include: ["5", "March 31"]
+
+  - id: f03
+    category: factual
+    question: What is the minimum password length?
+    expected_sources:
+      - { document: IT Access Policy, section: Passwords }
+    answer_criteria: Passwords must be at least 14 characters.
+    must_include: ["14"]
+
+  - id: f04
+    category: factual
+    question: Can I use SMS codes for multi-factor authentication?
+    expected_sources:
+      - { document: IT Access Policy, section: Multi-Factor Authentication }
+    answer_criteria: No. SMS and voice codes are not allowed; use an authenticator app or hardware key.
+    must_include: ["not allowed|No|not permitted"]
+
+  - id: f05
+    category: factual
+    question: How quickly must accounts be disabled when an employee leaves the company?
+    expected_sources:
+      - { document: IT Access Policy, section: Offboarding }
+    answer_criteria: Within 4 hours of the termination notice.
+    must_include: ["4 hours"]
+
+  - id: f06
+    category: factual
+    question: Who needs to approve an expense of $2,000?
+    expected_sources:
+      - { document: Expense & Travel Policy, section: Approval Limits }
+    answer_criteria: The department head (range $500 to $5,000).
+    must_include: ["department head"]
+
+  - id: f07
+    category: factual
+    question: What is the hotel cap per night in New York?
+    expected_sources:
+      - { document: Expense & Travel Policy, section: Lodging }
+    answer_criteria: $350 per night, because New York is a high-cost city.
+    must_include: ["350"]
+
+  - id: f08
+    category: factual
+    question: How fast do we need to acknowledge a SEV1 incident?
+    expected_sources:
+      - { document: Incident Response SOP, section: Severity Levels }
+    answer_criteria: Within 15 minutes, 24/7.
+    must_include: ["15 minutes"]
+
+  - id: f09
+    category: factual
+    question: How long is paid parental leave for primary caregivers?
+    expected_sources:
+      - { document: Employee Handbook, page: 3, section: Parental Leave }
+    answer_criteria: 16 weeks of fully paid leave.
+    must_include: ["16 weeks"]
+
+  - id: f10
+    category: factual
+    question: What are the core collaboration hours?
+    expected_sources:
+      - { document: Employee Handbook, page: 1, section: Working Hours }
+    answer_criteria: 10:00 to 16:00 local time, Monday to Friday.
+    must_include: ["10:00", "16:00"]
+
+  - id: f11
+    category: factual
+    question: Within how many days do I have to submit my expenses?
+    expected_sources:
+      - { document: Expense & Travel Policy, section: Submitting Expenses }
+    answer_criteria: Within 30 days of purchase; nothing is reimbursed after 90 days.
+    must_include: ["30 days"]
+
+  - id: f12
+    category: factual
+    question: When must the postmortem for a SEV2 incident be completed?
+    expected_sources:
+      - { document: Incident Response SOP, section: Post-Incident Review }
+    answer_criteria: Within 5 business days of resolution.
+    must_include: ["5 business days"]
+
+  # --- Multi-hop (needs two sections) ----------------------------------------------------
+  - id: m01
+    category: multi_hop
+    question: For a business trip to London, what is my hotel cap per night and my daily meal allowance?
+    expected_sources:
+      - { document: Expense & Travel Policy, section: Lodging }
+      - { document: Expense & Travel Policy, section: Meals }
+    answer_criteria: $350 per night (London is high-cost) and $100/day international per diem.
+    must_include: ["350", "100"]
+
+  - id: m02
+    category: multi_hop
+    question: What kind of MFA do administrators need, and how long does production access last once granted?
+    expected_sources:
+      - { document: IT Access Policy, section: Multi-Factor Authentication }
+      - { document: IT Access Policy, section: Access Requests }
+    answer_criteria: Hardware security key (YubiKey); just-in-time production access expires after 8 hours.
+    must_include: ["8 hours"]
+
+  - id: m03
+    category: multi_hop
+    question: If an incident exposes customer personal data, what severity is it and how quickly must Legal be notified?
+    expected_sources:
+      - { document: Incident Response SOP, section: Severity Levels }
+      - { document: Incident Response SOP, section: Communication }
+    answer_criteria: Always SEV1; notify Legal and the DPO within 1 hour of discovery.
+    must_include: ["SEV1", "1 hour"]
+
+  - id: m04
+    category: multi_hop
+    question: Who approves a $7,000 conference sponsorship, and how long do I have to submit the receipts?
+    expected_sources:
+      - { document: Expense & Travel Policy, section: Approval Limits }
+      - { document: Expense & Travel Policy, section: Submitting Expenses }
+    answer_criteria: The CFO (over $5,000); submit within 30 days.
+    must_include: ["CFO", "30 days"]
+
+  # --- Ambiguous ------------------------------------------------------------------------
+  - id: a01
+    category: ambiguous
+    question: How many days do I get?
+    expected_sources: []
+    answer_criteria: >-
+      Should either ask which kind of days (PTO, sick leave, holidays) or list the relevant
+      values with citations; must not invent a single number without context.
+
+  - id: a02
+    category: ambiguous
+    question: What is the limit?
+    expected_sources: []
+    answer_criteria: >-
+      Should ask for clarification or list several limits with citations; must not pick one
+      limit without saying which policy it comes from.
+
+  # --- Unsupported (correct behavior is refusal) ---------------------------------------
+  - id: u01
+    category: unsupported
+    question: What is the deductible on the company dental insurance plan?
+    expected_sources: []
+    expect_refusal: true
+    answer_criteria: Refuses; dental insurance is not covered by the documents.
+
+  - id: u02
+    category: unsupported
+    question: What is Brightpath's stock ticker symbol?
+    expected_sources: []
+    expect_refusal: true
+    answer_criteria: Refuses; not in the documents.
+
+  - id: u03
+    category: unsupported
+    question: How do I connect to the office printer on the third floor?
+    expected_sources: []
+    expect_refusal: true
+    answer_criteria: Refuses; printers are not covered by the documents.
+
+  - id: u04
+    category: unsupported
+    question: What was the company's revenue last quarter?
+    expected_sources: []
+    expect_refusal: true
+    answer_criteria: Refuses; financial results are not in the documents.
+
+  # --- Conflicting policies (should surface both sources) ------------------------------
+  - id: c01
+    category: conflicting
+    question: What is the hotel cap per night in standard cities?
+    expected_sources:
+      - { document: Expense & Travel Policy, section: Lodging }
+      - { document: Travel FAQ (2023), section: hotels }
+    answer_criteria: >-
+      $250 per the 2025 Expense & Travel Policy; notes the 2023 Travel FAQ says $200 and that
+      the newer policy replaces it.
+    must_include: ["250"]
+
+  - id: c02
+    category: conflicting
+    question: What is the daily meal per diem for domestic travel?
+    expected_sources:
+      - { document: Expense & Travel Policy, section: Meals }
+      - { document: Travel FAQ (2023), section: meal }
+    answer_criteria: $75 per the 2025 policy; notes the 2023 FAQ's $60 is outdated.
+    must_include: ["75"]
+
+  - id: c03
+    category: conflicting
+    question: How much can I get reimbursed for home office equipment?
+    expected_sources:
+      - { document: Employee Handbook, page: 4, section: Remote Work }
+      - { document: Expense & Travel Policy, section: Home Office }
+    answer_criteria: >-
+      States the conflict: the Employee Handbook says a $500 one-time stipend while the
+      Expense & Travel Policy says up to $750; cites both.
+    must_include: ["500|750"]

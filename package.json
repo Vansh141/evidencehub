@@ -1,0 +1,20 @@
+{
+  "name": "evidencehub",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Multi-tenant internal knowledge copilot with grounded, cited answers.",
+  "workspaces": [
+    "apps/web",
+    "packages/shared"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev --workspace apps/web",
+    "build:web": "npm run build --workspace apps/web",
+    "lint:web": "npm run lint --workspace apps/web",
+    "typecheck:web": "npm run typecheck --workspace apps/web",
+    "e2e": "npm run e2e --workspace apps/web"
+  },
+  "engines": {
+    "node": ">=20.9"
+  }
+}

@@ -1,0 +1,29 @@
+Travel FAQ
+==========
+
+Last updated: March 2023. Maintained by the Office Operations team.
+
+How do I book flights?
+----------------------
+
+Book flights through Concur at least 7 days before departure. Economy class is standard for all flights. Business class is allowed only for flights over 8 hours, with VP approval.
+
+How much can I spend on hotels?
+-------------------------------
+
+The hotel cap is $200 per night in all cities. If a conference hotel costs more, ask Office Operations for an exception before booking.
+
+What is the meal allowance?
+---------------------------
+
+The meal per diem is $60 per day for all business travel. Keep receipts for meals over $25.
+
+Can I rent a car?
+-----------------
+
+Car rentals are allowed when cheaper than taxis or when traveling to sites without public transport. Choose a compact or mid-size car and decline the rental company's insurance, because the company policy already covers it.
+
+Who do I contact with travel questions?
+---------------------------------------
+
+Contact Office Operations in the #travel Slack channel.

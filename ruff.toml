@@ -1,0 +1,26 @@
+# Shared Python lint/format config for apps/api, apps/worker and scripts.
+line-length = 100
+target-version = "py312"
+src = ["apps/api/src", "apps/api", "apps/worker/src"]
+extend-exclude = ["apps/web", "node_modules", ".venv", ".local", ".cache"]
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "C4", "SIM", "RUF"]
+ignore = [
+  "B008",    # FastAPI Depends() in argument defaults is idiomatic
+  "RUF001",  # ambiguous unicode (typographic quotes/dashes are intentional in user-facing text)
+  "RUF002",
+  "RUF003",
+  "RUF012",
+  "S608",    # SQL is built with SQLAlchemy expressions, not string formatting
+]
+
+[lint.isort]
+known-first-party = ["evidencehub", "evidencehub_worker"]
+
+[lint.per-file-ignores]
+"apps/api/tests/**" = ["S", "B", "E402"]
+"apps/api/tests/conftest.py" = ["E402"]
+"apps/api/src/evidencehub/seed.py" = ["S105", "S106"]
+"apps/api/alembic/**" = ["E501"]
+"scripts/generate_samples.py" = ["E501"]

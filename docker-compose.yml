@@ -1,0 +1,130 @@
+# EvidenceHub: full local stack.
+#
+#   docker compose up --build            # postgres, redis, init (migrate+seed+models+samples), api, worker, web
+#   docker compose --profile ollama up   # ...plus a bundled Ollama container
+#
+# Web: http://localhost:3000   API: http://localhost:8000   (credentials in README.md)
+# Values come from `.env` when present (see .env.example); everything has a working default.
+
+x-backend: &backend
+  build:
+    context: .
+    dockerfile: apps/api/Dockerfile
+  image: evidencehub-api:local
+  env_file:
+    - path: .env
+      required: false
+  environment: &backend-env
+    DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-evidencehub}:${POSTGRES_PASSWORD:-evidencehub}@postgres:5432/${POSTGRES_DB:-evidencehub}
+    REDIS_URL: redis://redis:6379/0
+    QUEUE_BACKEND: redis
+    STORAGE_DIR: /data/storage
+    MODEL_CACHE_DIR: /data/models
+    CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+    # Reach an Ollama running on the host (default) or the bundled one (OLLAMA_BASE_URL=http://ollama:11434).
+    OLLAMA_BASE_URL: ${OLLAMA_BASE_URL_DOCKER:-http://host.docker.internal:11434}
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  volumes:
+    - storage:/data/storage
+    - models:/data/models
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-evidencehub}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-evidencehub}
+      POSTGRES_DB: ${POSTGRES_DB:-evidencehub}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./scripts/postgres-init.sql:/docker-entrypoint-initdb.d/10-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-evidencehub} -d ${POSTGRES_DB:-evidencehub}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # One-shot setup: migrations, demo users, model download, sample documents. Idempotent.
+  init:
+    <<: *backend
+    command:
+      - sh
+      - -c
+      - >-
+        evidencehub migrate &&
+        evidencehub seed &&
+        evidencehub download-models &&
+        evidencehub ingest-samples
+    restart: "no"
+    healthcheck:
+      disable: true
+
+  api:
+    <<: *backend
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  worker:
+    <<: *backend
+    command: ["evidencehub-worker"]
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    healthcheck:
+      disable: true
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+        NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS: ${NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS:-true}
+    image: evidencehub-web:local
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Optional: `docker compose --profile ollama up`, then
+  #   docker compose exec ollama ollama pull llama3.2:3b
+  # and set OLLAMA_BASE_URL_DOCKER=http://ollama:11434 in .env.
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ollama"]
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama:/root/.ollama
+
+volumes:
+  pgdata:
+  storage:
+  models:
+  ollama:

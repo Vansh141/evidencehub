@@ -1,0 +1,13 @@
+{
+  "description": "Regression thresholds for `make eval` (retrieval mode, sample knowledge base, fastembed + cross-encoder). CI fails if any metric falls below its minimum or rises above its maximum. Update deliberately, with the eval report attached to the PR.",
+  "min": {
+    "recall_at_k": 0.9,
+    "section_recall_at_k": 0.85,
+    "hit_rate_at_k": 0.95,
+    "mrr": 0.8,
+    "unsupported_refusal_rate": 0.75
+  },
+  "max": {
+    "false_refusal_rate": 0.1
+  }
+}
