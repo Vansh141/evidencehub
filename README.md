@@ -5,6 +5,8 @@
 
 **A multi-tenant internal knowledge copilot that answers employees' questions from company documents, and shows its evidence.**
 
+**Live demo: [evidencehub-2goz.onrender.com](https://evidencehub-2goz.onrender.com)**. Sign in with the Admin, Editor or Viewer button. It runs on Render's free plan, so the first visit after a quiet spell takes about a minute, and answers use demo (quote) mode. See [Deploy a free public demo](#deploy-a-free-public-demo-render).
+
 Every answer cites the document, page or section, and the exact passage it relied on. When the documents don't cover a question, EvidenceHub says *"I could not find this in the available documents"* instead of guessing. Retrieval is hybrid (pgvector + PostgreSQL full-text search), fused with reciprocal rank fusion and reranked by a local cross-encoder. A built-in debugger shows every score.
 
 Runs fully locally and for free: local embeddings (FastEmbed), a local reranker, and either [Ollama](https://ollama.com) or a no-LLM demo mode. Anthropic Claude is optional.

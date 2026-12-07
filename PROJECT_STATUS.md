@@ -11,7 +11,22 @@ This file explains, in plain words, what this project is, what is finished, what
 - Code: public GitHub repository **github.com/Vansh141/evidencehub** (owner's personal account). Push only there, never to any other account.
 - Commits use GitHub's private "noreply" email, not a personal email.
 - Never commit `.env`, uploaded files, the local database or model files (`.gitignore` covers them).
-- The app's servers listen on `127.0.0.1` (this computer only), never on `0.0.0.0`.
+- On this computer, the app's servers listen on `127.0.0.1` (this computer only), never on `0.0.0.0`. (On Render they must listen on `0.0.0.0`, which is fine there.)
+
+---
+
+## 🌐 Live website (Render, free)
+
+- **Live link: https://evidencehub-2goz.onrender.com**. Sign in with a demo button (Admin / Editor / Viewer; password `demo-password-123`).
+- It is hosted on the owner's own **Render** account, on the free plan ($0). The setup is the Blueprint named **evidencehub**, defined in `render.yaml`, which creates 3 things:
+  - **Website** `evidencehub`, at `https://evidencehub-2goz.onrender.com`. It forwards `/api/...` to the API.
+  - **API** `evidencehub-api`, at `https://evidencehub-api.onrender.com`. On start it sets up the database, creates the demo users and loads the sample documents by itself.
+  - **Database** `evidencehub-db`, Postgres 16 with pgvector.
+- **No AI-written answers online.** The free server (512 MB memory) is too small for an AI model, so the live site uses "demo mode": the best matching sentences, quoted with sources. To get written answers, add an `ANTHROPIC_API_KEY` (paid) on the `evidencehub-api` service and set `LLM_PROVIDER=auto`.
+- **Sleeps when unused.** After 15 minutes with no visitors it sleeps. The next visit takes about 1 minute; open the link before showing it to someone.
+- **The free database expires on 6 January 2027.** Render deletes it 14 days after that unless it is upgraded. To restart for free: delete the old database in Render and click "Manual sync" on the Blueprint, and a new one is created and filled again automatically.
+- **Updates:** a `git push` to `main` does not redeploy by itself (the repo was added by its public URL). In Render, open each service and click **Manual Deploy → Deploy latest commit**.
+- Checked on 7 Dec 2026: sign-in, documents, streamed answers with citations, and the full browser test (upload → ask → citation) all passed on the live site.
 
 ---
 
@@ -103,6 +118,7 @@ Questions to try: *"How many PTO days do I get?"*, *"What is the hotel cap in a 
 
 | Item | Why it's not done | How to do it |
 | --- | --- | --- |
+| AI-written answers on the live site | Free Render plan is too small for a local model | Add `ANTHROPIC_API_KEY` on the Render `evidencehub-api` service (paid; ask the owner first) |
 | Better answer accuracy | llama3.1:8b gets 17/19; it sometimes mixes up similar facts and doesn't always point out when two documents disagree | Try a bigger model (e.g. `ollama pull qwen2.5:14b`, set `OLLAMA_MODEL` in `.env`), or set `ANTHROPIC_API_KEY` in `.env` (paid; questions and document passages are then sent to Anthropic, so ask the owner first). Re-test with `./scripts/tasks.ps1 eval-full` |
 | **Docker setup not tested** | Docker isn't installed on this PC | Install Docker Desktop, run `docker compose up --build`, fix anything that breaks. Files: `docker-compose.yml`, `apps/api/Dockerfile`, `apps/web/Dockerfile` |
 | **`make` commands not tested** | `make` isn't installed on Windows | Use `./scripts/tasks.ps1 <name>` instead (same names; tested) |
